@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Suma · Test the app</title>
+<link rel="stylesheet" href="../pitch.css">
+<style>
+main{max-width:640px;margin:0 auto;padding:clamp(40px,9vw,96px) 20px}
+h1{font-size:clamp(34px,6vw,54px);margin-bottom:18px}
+.es{color:var(--muted);margin-top:6px}
+.open{display:inline-block;margin:30px 0 8px;padding:15px 28px;border-radius:10px;background:var(--green);color:#fff;font-weight:650;text-decoration:none}
+.open:hover{background:var(--green-deep)}
+.rules{margin:30px 0 0;padding:18px 20px 18px 38px;border-radius:10px;background:var(--warnbg);color:var(--warn)}
+.rules li+li{margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="../">Suma</a><a href="../tour.html">Product tour</a></div></header>
+<main>
+  <h1>Test Suma</h1>
+  <p>Sign in with the email and password you were given. Then set up a made-up business and try everything.</p>
+  <p class="es" lang="es">Entra con el correo y la contraseña que te dieron. Luego crea un negocio inventado y prueba todo.</p>
+  <p id="status" role="status" style="margin-top:30px">Checking whether the app is on…</p>
+  <a id="open" class="open" rel="noreferrer" hidden>Open Suma · Abrir Suma</a>
+  <ul class="rules">
+    <li>This is a test version. Use only made-up names, amounts, and receipts. Never enter real business, bank, or personal information.<br><span lang="es">Es una versión de prueba. Usa solo nombres, montos y recibos inventados. Nunca pongas información real del negocio, del banco o personal.</span></li>
+    <li>The app may be off at times. Always come back through this page, because the app's address changes.<br><span lang="es">La app puede estar apagada a ratos. Vuelve siempre por esta página, porque la dirección de la app cambia.</span></li>
+  </ul>
+</main>
+<script>
+const statusText = document.getElementById("status");
+const link = document.getElementById("open");
+const OFF = "The app is off right now. Please try again later. · La app está apagada ahora. Vuelve a intentarlo más tarde.";
+async function check() {
+  try {
+    const response = await fetch("address.json?t=" + Date.now(), { cache: "no-store" });
+    const { address } = await response.json();
+    if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(address || "")) { statusText.textContent = OFF; return; }
+    link.href = address + "/suma?step=login";
+    link.hidden = false;
+    statusText.textContent = "";
+  } catch (error) {
+    console.error("Could not read the app address", error);
+    statusText.textContent = OFF;
+  }
+}
+check();
+</script>
+</body>
+</html>
