@@ -26,7 +26,8 @@ h1{font-size:clamp(34px,6vw,54px);margin-bottom:18px}
   <a id="open" class="open" rel="noreferrer" hidden>Open Suma · Abrir Suma</a>
   <ul class="rules">
     <li>This is a test version. Use only made-up names, amounts, and receipts. Never enter real business, bank, or personal information.<br><span lang="es">Es una versión de prueba. Usa solo nombres, montos y recibos inventados. Nunca pongas información real del negocio, del banco o personal.</span></li>
-    <li>The app may be off at times. Always come back through this page, because the app's address changes.<br><span lang="es">La app puede estar apagada a ratos. Vuelve siempre por esta página, porque la dirección de la app cambia.</span></li>
+    <li>The first time, Microsoft shows a notice about a developer tunnel. Check that the address ends in devtunnels.ms, then choose Continue.<br><span lang="es">La primera vez, Microsoft muestra un aviso sobre un túnel de desarrollo. Revisa que la dirección termine en devtunnels.ms y toca Continue.</span></li>
+    <li>The app may be off at times. Always come back through this page, because the app’s address can change.<br><span lang="es">La app puede estar apagada a ratos. Vuelve siempre por esta página, porque la dirección de la app puede cambiar.</span></li>
   </ul>
 </main>
 <script>
@@ -37,7 +38,7 @@ async function check() {
   try {
     const response = await fetch("address.json?t=" + Date.now(), { cache: "no-store" });
     const { address } = await response.json();
-    if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(address || "")) { statusText.textContent = OFF; return; }
+    if (!/^https:\/\/[a-z0-9-]+\.(?:trycloudflare\.com|[a-z0-9]+\.devtunnels\.ms)$/.test(address || "")) { statusText.textContent = OFF; return; }
     link.href = address + "/suma";
     link.hidden = false;
     statusText.textContent = "";
