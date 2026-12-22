@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Suma · Product tour</title>
+<style>
+:root{--ink:#17231d;--muted:#5d6b63;--green:#1f4d3a;--green2:#2f6b52;--paper:#f6f3ec;--card:#fff;--line:#e3ded2;--warn:#8a5a12;--warnbg:#fbf1dc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:var(--green)}
+header.top{position:sticky;top:0;z-index:5;background:rgba(246,243,236,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:700;font-size:20px;color:var(--green);margin-right:auto}
+.lang button{border:1px solid var(--line);background:var(--card);padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.lang button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;margin:18px 0 10px;letter-spacing:-.01em}
+.lead{font-size:19px;color:var(--muted);max-width:60ch;margin:0 0 14px}
+.note{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 12px;font-size:14px}
+nav.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:28px 0 8px}
+nav.toc a{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:600}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--green);outline:none}
+nav.toc .n{color:var(--green2);font-variant-numeric:tabular-nums;font-weight:700}
+section.mod{margin-top:56px;scroll-margin-top:70px}
+.modhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;border-bottom:2px solid var(--green);padding-bottom:8px}
+.modhead .n{font-size:15px;font-weight:700;color:var(--green2)}
+.modhead h2{font-size:28px;margin:0}
+.what{color:var(--muted);font-size:18px;margin:10px 0 18px;max-width:62ch}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+ol.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot{background:#e9e5da;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;border:0;padding:0;width:100%;cursor:zoom-in}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot.empty{cursor:default}
+.cap{padding:12px 14px 14px;display:flex;gap:10px}
+.cap .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.fine{margin-top:14px;font-size:14px;color:var(--muted)}
+.notyet{margin-top:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.notyet h2{margin:0 0 8px;font-size:22px}
+.notyet ul{margin:0;padding-left:20px;color:var(--muted)}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(96vw,1400px);background:#111}
+dialog::backdrop{background:rgba(10,20,15,.8)}
+dialog img{display:block;max-width:100%;max-height:88vh}
+dialog form{position:absolute;top:8px;right:8px}
+dialog button{border:0;border-radius:8px;padding:8px 12px;font:inherit;background:#fff;cursor:pointer}
+@media (max-width:560px){.bar{padding:8px 14px}main{padding:18px 14px 60px}.modhead h2{font-size:23px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="index.html" style="text-decoration:none">Suma</a>
+  <a href="index.html" id="back" style="font-size:15px">← Overview</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="es" aria-pressed="false">Español</button>
+  </div>
+</div></header>
+<main id="app"></main>
+<dialog id="zoom"><form method="dialog"><button id="zoomClose">Close</button></form><img id="zoomImg" alt=""></dialog>
+<script src="modules.js"></script>
+<script>
+(function(){
+  var T=window.TOUR,app=document.getElementById('app'),lang='en';try{if(localStorage.getItem('suma-lang')==='es')lang='es';}catch(e){}
+  var ui={en:{step:'Step',soon:'Screenshot coming',close:'Close',modules:'Modules'},es:{step:'Paso',soon:'Captura pendiente',close:'Cerrar',modules:'Módulos'}};
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function shot(mod,i,caption){
+    var b=el('button','shot empty',ui[lang].soon);b.type='button';b.disabled=true;
+    var base='shots/'+mod.id+'-'+(i+1),tries=lang==='es'?[base+'.es.png',base+'.png']:[base+'.png'];
+    (function load(k){
+      if(k>=tries.length)return;
+      var img=new Image();img.alt=caption;
+      img.onload=function(){b.textContent='';b.appendChild(img);b.className='shot';b.disabled=false;b.setAttribute('aria-label',caption);
+        b.onclick=function(){var z=document.getElementById('zoomImg');z.src=img.src;z.alt=caption;document.getElementById('zoom').showModal();};};
+      img.onerror=function(){load(k+1);};img.src=tries[k];
+    })(0);
+    return b;
+  }
+  function render(){
+    document.documentElement.lang=lang;app.textContent='';document.getElementById('back').textContent=lang==='es'?'← Presentación':'← Overview';
+    document.getElementById('zoomClose').textContent=ui[lang].close;
+    app.appendChild(el('h1',null,T.title[lang]));app.appendChild(el('p','lead',T.lead[lang]));app.appendChild(el('span','note',T.note[lang]));
+    var toc=el('nav','toc');toc.setAttribute('aria-label',ui[lang].modules);
+    T.modules.forEach(function(m,k){var a=el('a');a.href='#'+m.id;a.appendChild(el('span','n',String(k+1).padStart(2,'0')));a.appendChild(el('span',null,m.name[lang]));toc.appendChild(a);});
+    app.appendChild(toc);
+    T.modules.forEach(function(m,k){
+      var s=el('section','mod');s.id=m.id;
+      var h=el('div','modhead');h.appendChild(el('span','n',String(k+1).padStart(2,'0')));h.appendChild(el('h2',null,m.name[lang]));s.appendChild(h);
+      s.appendChild(el('p','what',m.what[lang]));
+      var ol=el('ol','steps');
+      m.steps.forEach(function(st,i){var li=el('li');li.appendChild(shot(m,i,st[lang]));var c=el('div','cap');c.appendChild(el('span','k',String(i+1)));c.appendChild(el('span',null,st[lang]));li.appendChild(c);ol.appendChild(li);});
+      s.appendChild(ol);
+      if(m.fine)s.appendChild(el('p','fine',m.fine[lang]));
+      app.appendChild(s);
+    });
+    var n=el('section','notyet');n.appendChild(el('h2',null,T.notYet.title[lang]));var ul=el('ul');
+    T.notYet.items.forEach(function(it){ul.appendChild(el('li',null,it[lang]));});n.appendChild(ul);app.appendChild(n);
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){
+    lang=b.dataset.lang;try{localStorage.setItem('suma-lang',lang);}catch(e){}document.querySelectorAll('.lang button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});render();});});
+  document.querySelectorAll('.lang button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.lang===lang));});
+  render();
+})();
+</script>
+</body>
+</html>
